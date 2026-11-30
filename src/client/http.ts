@@ -150,6 +150,9 @@ export class HttpBackend implements GoblinBBBackend, SignupBackend {
   consentStatus(i: { consentId: string }) {
     return this.call(S.ConsentStatus, 'GET', `/consents/${encodeURIComponent(i.consentId)}`);
   }
+  setStatus(i: z.infer<typeof S.AgentStatus>) {
+    return this.call(S.StatusResponse, 'POST', '/me/status', i);
+  }
   ritualStart(i: z.infer<typeof S.RitualStartRequest>) {
     // A person's code is the credential on its own; the agent's key is not sent with it.
     return this.call(S.RitualState, 'POST', '/ritual/start', i, {}, !i.onBehalfCode);

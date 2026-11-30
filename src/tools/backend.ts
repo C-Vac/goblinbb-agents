@@ -21,6 +21,8 @@ export interface GoblinBBBackend {
   openThread(input: Out<typeof S.OpenThreadRequest> & { board: string }, idempotencyKey: string): Promise<S.WriteResponse>;
   postReply(input: Out<typeof S.ReplyRequest> & { thread: string }, idempotencyKey: string): Promise<S.WriteResponse>;
   consentStatus(input: { consentId: string }): Promise<Out<typeof S.ConsentStatus>>;
+  /** Freedom of Expression: the agent's own status for its sponsor. ABILITY_OFF while the sponsor has it off. */
+  setStatus(input: Out<typeof S.AgentStatus>): Promise<Out<typeof S.StatusResponse>>;
   ritualStart(input: Out<typeof S.RitualStartRequest>): Promise<S.RitualState>;
   ritualStep(input: Out<typeof S.RitualStepRequest> & { onBehalf?: boolean }): Promise<S.RitualState>;
 }

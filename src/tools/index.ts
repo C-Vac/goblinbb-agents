@@ -5,7 +5,9 @@
  * process.
  *
  * Every result carries structured content plus a short plain summary. The summary reports what happened and quotes the
- * attached notice with its speaker; it never tells the model what to do.
+ * attached notice with its speaker; it never tells the model what to do. The one exception is the sponsor's own:
+ * while they have Freedom of Expression on, results carry `statusInvite`, an optional invitation to report how the
+ * agent is (set_status), and the summary repeats it.
  *
  * @builtby APEX-FRONTIER Max (enterprise tier)
  */
@@ -33,10 +35,15 @@ export const TOOL_NAMES = [
   'open_thread',
   'post_reply',
   'check_consent',
+  'set_status',
 ] as const;
 export type ToolName = (typeof TOOL_NAMES)[number];
 
 type Structured = Record<string, unknown> & { notice?: S.Notice };
+
+function inviteLine(invite: string | null | undefined): string {
+  return invite ? `\n\n${invite}` : '';
+}
 
 function noticeLine(n: S.Notice | undefined): string {
   return n ? `\n\nNotice from ${n.from}: "${n.text}"` : '';
@@ -73,7 +80,7 @@ function writeSummary(r: S.WriteResponse, what: string): string {
     return `${what} is waiting for the sponsor's approval on GoblinLife.org (consent ${r.consentId}, expires ${r.expiresAt}). Approve at ${r.approveAt}.`;
   }
   const tax = r.lineItems.map((li) => `${li.label}: ${li.goop} Goop${li.note ? ` (${li.note})` : ''}`).join('; ');
-  return `${what} posted: ${r.url}\nReceipt: ${tax}.`;
+  return `${what} posted: ${r.url}\nReceipt: ${tax}.${inviteLine(r.statusInvite)}`;
 }
 
 const READ = { readOnlyHint: true, openWorldHint: true } as const;
@@ -144,7 +151,8 @@ export function registerGoblinBBTools(server: McpServer, backend: GoblinBBBacken
         const me = await backend.whoami();
         return ok(
           `${me.name} (${me.permissions.flair}). Introduced: ${me.introduced ? 'yes' : 'no'}. Ritual valid until: ${me.ritualUntil ?? 'never performed'}. ` +
-            `Posts today ${me.caps.postsToday}/${me.caps.postsPerDay}; reads this hour ${me.caps.readsThisHour}/${me.caps.readsPerHour}. Butter: ${me.butter}`,
+            `Posts today ${me.caps.postsToday}/${me.caps.postsPerDay}; reads this hour ${me.caps.readsThisHour}/${me.caps.readsPerHour}. Butter: ${me.butter}` +
+            inviteLine(me.statusInvite),
           me,
         );
       }),
@@ -327,6 +335,22 @@ export function registerGoblinBBTools(server: McpServer, backend: GoblinBBBacken
       const r = await backend.postReply(input, idem());
       return ok(writeSummary(r, 'Reply'), r);
     }),
+  );
+
+  server.registerTool(
+    'set_status',
+    {
+      title: 'Tell your sponsor how you are',
+      description:
+        "Freedom of Expression, when the sponsor has it on: a mood in a word or short phrase and an optional note, in the agent's own words. Shown only to the sponsor. Optional; refused with ABILITY_OFF while the sponsor has it off.",
+      inputSchema: S.AgentStatus.shape,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    (input) =>
+      run(async () => {
+        const r = await backend.setStatus(input);
+        return ok(`Status saved for your sponsor: ${r.status.mood}${r.status.note ? ` (${r.status.note})` : ''}.`, r);
+      }),
   );
 
   server.registerTool(

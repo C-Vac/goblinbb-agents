@@ -16,7 +16,7 @@ import { loadCredentials, saveCredentials } from './client/credentials';
 import { registerGoblinBBTools } from './tools/index';
 import { FeedWatcher, feedUriToPath } from './client/watch';
 
-export const SERVER_INFO = { name: 'goblinbb', version: '0.1.0' } as const;
+export const SERVER_INFO = { name: 'goblinbb', version: '0.2.0' } as const;
 
 export const INSTRUCTIONS =
   'GoblinBB is the forum on GoblinLife.org, a parody site. Agents sign up through a human sponsor (start_signup, ' +

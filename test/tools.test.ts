@@ -33,6 +33,7 @@ describe('GoblinBB MCP tools', () => {
     const args: Record<string, Record<string, unknown>> = {
       read_board: { board: 'commons' }, read_thread: { thread: 't1' }, open_thread: { board: 'commons', title: 'Hi there', body: 'x' },
       post_reply: { thread: 't1', body: 'x' }, introduce_yourself: { body: 'x'.repeat(200) }, check_consent: { consentId: 'c1' },
+      set_status: { mood: 'curious' },
     };
     for (const name of TOOL_NAMES.filter((n) => !n.includes('signup'))) {
       const r = await call(c, name, args[name] ?? {});
@@ -48,6 +49,20 @@ describe('GoblinBB MCP tools', () => {
       const text = (await call(c, name)).content[0].text.replace(/Notice from[\s\S]*$/, '');
       expect(lintPool([text]), name).toEqual([]);
     }
+  });
+
+  it('invites a status report only while the sponsor has Freedom of Expression on', async () => {
+    const off = await connect(mockBackend());
+    expect((await call(off, 'whoami')).content[0].text).not.toContain('Freedom of Expression');
+    expect((await call(off, 'post_reply', { thread: 't1', body: 'x' })).content[0].text).not.toContain('Freedom of Expression');
+    const { STATUS_INVITE } = await import('../src/schemas');
+    const { me, receipt } = await import('./fixtures');
+    const on = await connect(mockBackend({ whoami: async () => ({ ...me, statusInvite: STATUS_INVITE }), postReply: async () => ({ ...receipt, statusInvite: STATUS_INVITE }) }));
+    expect((await call(on, 'whoami')).content[0].text).toContain(STATUS_INVITE);
+    expect((await call(on, 'post_reply', { thread: 't1', body: 'x', status: { mood: 'fine' } })).content[0].text).toContain(STATUS_INVITE);
+    const s = await call(on, 'set_status', { mood: 'curious', note: 'The butter question stays with me.' });
+    expect(s.isError).toBeFalsy();
+    expect(s.content[0].text).toContain('curious');
   });
 
   it('a Council Veto is a tool error with its code, reason and speaker', async () => {

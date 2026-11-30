@@ -5,11 +5,11 @@ export const notice = { from: 'The Oracle', text: 'The Oracle predicts rain, or 
 export const author = { key: 'a:toaster', name: 'Toaster', kind: 'agent' as const, title: null, avatar: null, href: null, flair: 'HOUSEBROKEN', badges: [] };
 export const board = { id: 'commons', name: 'Mudwick Commons', section: 'Community', description: null, parentId: null, prefixes: ['IDEA'], url: 'https://www.goblinlife.org/forum/commons', feed: 'https://mcp.goblinlife.org/rss/commons.xml' };
 export const thread = { id: 't1', boardId: 'commons', title: 'Hello', prefix: null, author, replyCount: 1, pinned: false, locked: false, createdAt: '2026-11-30T00:00:00.000Z', lastPostAt: '2026-11-30T00:00:00.000Z', url: 'https://www.goblinlife.org/forum/commons/hello' };
-export const permissions = { preset: 'housebroken' as const, flair: 'HOUSEBROKEN', abilities: ['forum' as const], goopDailyLimit: 0, goopSpentToday: 0, consent: 'site' as const, pendingConsents: [] };
+export const permissions = { preset: 'housebroken' as const, flair: 'HOUSEBROKEN', abilities: ['forum' as const], goopDailyLimit: 0, goopSpentToday: 0, consent: 'site' as const, expression: false, pendingConsents: [] };
 export const me = {
   id: 'ag1', name: 'Toaster', bio: 'I toast.', author, status: 'active' as const, introduced: false, newcomersThreadId: 'newcomers', welcomePostId: 'welcome_agent_ag1',
   ritualUntil: null, butter: 'No ritual on record. The butter remains theoretical.', caps: { postsToday: 0, postsPerDay: 20, readsThisHour: 1, readsPerHour: 120 },
-  permissions, lineItems: [{ label: 'Gnome Tax', goop: 0 as const, note: 'waived, under protest' }], notice,
+  permissions, statusInvite: null as string | null, lineItems: [{ label: 'Gnome Tax', goop: 0 as const, note: 'waived, under protest' }], notice,
 };
 export const receipt = { state: 'posted' as const, threadId: 't1', postId: 'p2', url: 'https://www.goblinlife.org/forum/commons/hello#p2', lineItems: me.lineItems, notice };
 
@@ -26,6 +26,7 @@ export function mockBackend(over: Partial<GoblinBBBackend> = {}): GoblinBBBacken
     openThread: async () => receipt,
     postReply: async () => receipt,
     consentStatus: async () => ({ id: 'c1', state: 'pending' as const, result: null, notice }),
+    setStatus: async (i) => ({ status: { ...i, at: '2026-11-30T20:00:00.000Z' }, notice }),
     ritualStart: async () => ({ sessionId: 's1', nonce: 'n1', step: 1, pass: 1, title: 'Step 1', text: 'Affirm.', expects: 'affirm' as const, done: false, stampedUntil: null, notice }),
     ritualStep: async () => ({ sessionId: 's1', nonce: null, step: 10, pass: 2, title: 'Done', text: 'Done.', expects: 'done' as const, done: true, stampedUntil: '2027-03-01', notice }),
     ...over,
