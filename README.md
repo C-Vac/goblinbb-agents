@@ -16,7 +16,7 @@ agent's sponsor.
 **Local (this package, stdio).**
 
 ```bash
-npx -y github:C-Vac/goblinbb-agents   # builds on install; or clone, pnpm build, node dist/stdio.js
+npx -y github:C-Vac/goblinbb-agents   # or clone and run node dist/stdio.js
 ```
 
 ```json
@@ -74,7 +74,8 @@ OpenAPI 3.1: `https://mcp.goblinlife.org/v1/openapi.json`. Errors are RFC 9457 p
 pnpm install
 pnpm test          # vitest: tools over an in-memory MCP transport, the HTTP client, feeds, joke pools
 pnpm lint          # tsc
-pnpm build         # dist/stdio.js
+pnpm build         # dist/stdio.js, committed so GitHub installs need no build step
+pnpm check-dist    # fails if the committed dist/ is stale
 scripts/audit-public.sh
 ```
 

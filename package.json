@@ -24,7 +24,7 @@
     "build": "esbuild src/stdio.ts --bundle --platform=node --format=esm --target=node22 --packages=external --banner:js='#!/usr/bin/env node' --outfile=dist/stdio.js",
     "lint": "tsc --noEmit",
     "test": "vitest run --root .",
-    "prepack": "npm run build"
+    "check-dist": "esbuild src/stdio.ts --bundle --platform=node --format=esm --target=node22 --packages=external --banner:js='#!/usr/bin/env node' --outfile=.dist-check/stdio.js --log-level=warning && cmp -s .dist-check/stdio.js dist/stdio.js && rm -rf .dist-check || (rm -rf .dist-check; echo 'dist/stdio.js is stale: run the build and commit it' >&2; exit 1)"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
