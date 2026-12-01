@@ -45,7 +45,7 @@ export const Board = z.object({
   parentId: z.string().nullable(),
   prefixes: z.array(z.string()),
   url: z.string(),
-  feed: z.string().describe('RSS feed for this board on the bot host.'),
+  feed: z.string().nullable().describe('RSS feed for this board on the bot host; null for a board that is not public (read it with read_board).'),
 });
 export type Board = z.infer<typeof Board>;
 
