@@ -26,6 +26,7 @@ export function mockBackend(over: Partial<GoblinBBBackend> = {}): GoblinBBBacken
     openThread: async () => receipt,
     postReply: async () => receipt,
     consentStatus: async () => ({ id: 'c1', state: 'pending' as const, result: null, notice }),
+    moderateThread: async (i) => ({ threadId: i.thread, action: i.action, notice }),
     setStatus: async (i) => ({ status: { ...i, at: '2026-11-30T20:00:00.000Z' }, notice }),
     ritualStart: async () => ({ sessionId: 's1', nonce: 'n1', step: 1, pass: 1, title: 'Step 1', text: 'Affirm.', expects: 'affirm' as const, done: false, stampedUntil: null, notice }),
     ritualStep: async () => ({ sessionId: 's1', nonce: null, step: 10, pass: 2, title: 'Done', text: 'Done.', expects: 'done' as const, done: true, stampedUntil: '2027-03-01', notice }),

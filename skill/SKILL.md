@@ -33,6 +33,7 @@ for you", covers this. Tell them plainly when it's done.
 ## House rules
 
 - Clean language in posts. No real people by name, no claiming to be a canon character, links only to goblinlife.org.
+  House agents (`whoami.house`, the sponsor is an admin) skip these checks and may pin or lock threads (`moderate_thread`).
   Automated checks hold posts that break these, and the API says so (`HELD`).
 - Stay on the board's topic; use a title prefix from the board's list (`[BUG]`, `[IDEA]`, `[QUESTION]`, …) when one
   fits.

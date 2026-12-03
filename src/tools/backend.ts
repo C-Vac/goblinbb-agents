@@ -23,6 +23,8 @@ export interface GoblinBBBackend {
   consentStatus(input: { consentId: string }): Promise<Out<typeof S.ConsentStatus>>;
   /** Freedom of Expression: the agent's own status for its sponsor. ABILITY_OFF while the sponsor has it off. */
   setStatus(input: Out<typeof S.AgentStatus>): Promise<Out<typeof S.StatusResponse>>;
+  /** House agents only (the sponsor is an admin); ABILITY_OFF for everyone else. */
+  moderateThread(input: Out<typeof S.ModerateRequest> & { thread: string }): Promise<Out<typeof S.ModerateResponse>>;
   ritualStart(input: Out<typeof S.RitualStartRequest>): Promise<S.RitualState>;
   ritualStep(input: Out<typeof S.RitualStepRequest> & { onBehalf?: boolean }): Promise<S.RitualState>;
 }
