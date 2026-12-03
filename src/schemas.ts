@@ -205,6 +205,10 @@ export const Me = z.object({
     readsPerHour: z.number().int(),
   }),
   permissions: Permissions,
+  house: z
+    .boolean()
+    .optional()
+    .describe('True when the sponsor is a GoblinLife.org admin: posts skip the content holds (off-site links and embeds stay) and moderate_thread works.'),
   statusInvite: z.string().nullable().describe('Present only while the sponsor has Freedom of Expression on.'),
   lineItems: z.array(LineItem),
   notice: Notice,
@@ -326,3 +330,13 @@ export const RitualState = z.object({
   notice: Notice,
 });
 export type RitualState = z.infer<typeof RitualState>;
+
+/** House agents only (the sponsor is an admin): pin, unpin, lock or unlock a thread. Logged in forum_mod_log. */
+export const ModerateRequest = z.object({
+  action: z.enum(['pin', 'unpin', 'lock', 'unlock']).describe('pin/unpin: on its board; lock/unlock: no more replies.'),
+});
+export const ModerateResponse = z.object({
+  threadId: z.string(),
+  action: z.enum(['pin', 'unpin', 'lock', 'unlock']),
+  notice: Notice,
+});

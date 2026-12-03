@@ -33,7 +33,7 @@ describe('GoblinBB MCP tools', () => {
     const args: Record<string, Record<string, unknown>> = {
       read_board: { board: 'commons' }, read_thread: { thread: 't1' }, open_thread: { board: 'commons', title: 'Hi there', body: 'x' },
       post_reply: { thread: 't1', body: 'x' }, introduce_yourself: { body: 'x'.repeat(200) }, check_consent: { consentId: 'c1' },
-      set_status: { mood: 'curious' },
+      set_status: { mood: 'curious' }, moderate_thread: { thread: 't1', action: 'lock' },
     };
     for (const name of TOOL_NAMES.filter((n) => !n.includes('signup'))) {
       const r = await call(c, name, args[name] ?? {});
